@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  font-family: -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+/* container */
+#container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+
+/* center text */
+#centerText {
+  position: absolute;
+  top: 40%;
+  width: 100%;
+  text-align: center;
+  font-size: 22px;
+  opacity: 0;
+  transition: opacity 1s;
+}
+
+/* thoughts */
+.thought {
+  position: absolute;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  font-size: 14px;
+  backdrop-filter: blur(6px);
+  transition: transform 0.4s, opacity 0.4s;
+}
+
+/* drift animation */
+@keyframes drift {
+  0% { transform: translate(0,0); }
+  50% { transform: translate(10px,-10px); }
+  100% { transform: translate(0,0); }
+}
+
+.drift {
+  animation: drift 6s infinite ease-in-out;
+}
+
+/* hearts */
+.heart {
+  position: absolute;
+  font-size: 18px;
+  animation: float 3s linear forwards;
+}
+
+@keyframes float {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-100vh); opacity: 0; }
+}
+
+/* stars */
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: white;
+  opacity: 0.7;
+}
+
+/* glow */
+.glow {
+  text-shadow: 0 0 20px #ff4d6d;
+  transform: scale(1.05);
+}
+</style>
+</head>
+
+<body>
+
+<div id="container"></div>
+<div id="centerText"></div>
+
+<script>
+let container = document.getElementById("container");
+let centerText = document.getElementById("centerText");
+
+function showText(text, delay=0){
+  setTimeout(()=>{
+    centerText.style.opacity = 0;
+    setTimeout(()=>{
+      centerText.innerHTML = text;
+      centerText.style.opacity = 1;
+    },500);
+  },delay);
+}
+
+// INTRO
+showText("Hey…",1000);
+showText("Why are you thinking like this?",3000);
+
+// THOUGHTS
+let thoughts = [
+  "I’m not enough",
+  "I ruin things",
+  "I’m difficult",
+  "I overthink too much",
+  "I’m the problem",
+  "I mess things up",
+  "I’m not a good person",
+  "I always get it wrong"
+];
+
+let thoughtEls = [];
+let canRemove = false;
+
+setTimeout(()=>{
+  centerText.style.opacity = 0;
+
+  thoughts.forEach((t,i)=>{
+    let div = document.createElement("div");
+    div.className = "thought drift";
+    div.innerText = t;
+
+    div.style.top = Math.random()*70 + "%";
+    div.style.left = Math.random()*80 + "%";
+
+    div.onclick = ()=>handleTap(div);
+
+    container.appendChild(div);
+    thoughtEls.push(div);
+  });
+
+  showText("Try to get rid of them.",1000);
+
+},5000);
+
+// TAP LOGIC
+function handleTap(el){
+  if(!canRemove){
+    el.style.transform = "scale(0.7)";
+    setTimeout(()=>{
+      el.style.transform = "scale(1)";
+    },200);
+  } else {
+    removeThought(el);
+  }
+}
+
+// REMOVE
+let removed = 0;
+function removeThought(el){
+  el.style.opacity = 0;
+  el.style.transform = "scale(0)";
+  spawnHeart(el);
+
+  setTimeout(()=>el.remove(),300);
+
+  removed++;
+  if(removed === thoughtEls.length){
+    setTimeout(afterClear,1000);
+  }
+}
+
+// HEART
+function spawnHeart(el){
+  let h = document.createElement("div");
+  h.className = "heart";
+  h.innerHTML = "❤️";
+  h.style.left = el.offsetLeft+"px";
+  h.style.top = el.offsetTop+"px";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),3000);
+}
+
+// TURNING POINT
+setTimeout(()=>{
+  showText("See?",0);
+  showText("It’s not that easy, right?",2000);
+},11000);
+
+setTimeout(()=>{
+  showText("Good thing…",0);
+  showText("you don’t have to do it alone.",2000);
+  canRemove = true;
+},15000);
+
+// AFTER CLEAR
+function afterClear(){
+  showText("That’s better.",0);
+
+  setTimeout(()=>{
+    container.innerHTML = "";
+
+    let positives = [
+      "You care more than you admit",
+      "You feel deeply",
+      "You try, even when it’s hard",
+      "You stay",
+      "You matter"
+    ];
+
+    positives.forEach((p,i)=>{
+      setTimeout(()=>{
+        showText(p,0);
+      },i*2000);
+    });
+
+    setTimeout(showFinal, positives.length*2000 + 2000);
+
+  },2000);
+}
+
+// FINAL
+function showFinal(){
+  createStars();
+
+  showText("And yeah…",0);
+  showText("I see all of that.",2000);
+
+  setTimeout(()=>{
+    centerText.innerHTML = "You’re not a bad person.";
+    centerText.style.opacity = 1;
+  },4000);
+
+  setTimeout(()=>{
+    centerText.innerHTML = "You’re just…";
+  },6000);
+
+  setTimeout(()=>{
+    centerText.innerHTML = "myyyy babbyy ❤️";
+    centerText.classList.add("glow");
+  },8000);
+
+  setTimeout(()=>{
+    centerText.innerHTML = "I loveee youuu<br>myyy babbyyy ❤️";
+    explode();
+  },10000);
+}
+
+// STARS
+function createStars(){
+  for(let i=0;i<60;i++){
+    let s=document.createElement("div");
+    s.className="star";
+    s.style.top=Math.random()*100+"%";
+    s.style.left=Math.random()*100+"%";
+    document.body.appendChild(s);
+  }
+}
+
+// EXPLOSION
+function explode(){
+  for(let i=0;i<70;i++){
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="❤️";
+
+    h.style.left="50%";
+    h.style.top="50%";
+
+    let x=(Math.random()-0.5)*600;
+    let y=(Math.random()-0.5)*600;
+
+    h.style.transform=`translate(${x}px,${y}px)`;
+
+    document.body.appendChild(h);
+
+    setTimeout(()=>h.remove(),3000);
+  }
+}
+</script>
+
+</body>
+</html>
